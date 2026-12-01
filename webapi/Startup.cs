@@ -32,12 +32,12 @@ namespace webapi
             services.AddControllers();
 
             // Register DB Context
-            services.AddDbContext<AppDbContext>(options => options.UseSqlServer(@"Server=tcp:testserver0002.database.windows.net,1433;Initial Catalog=testdb;Persist Security Info=False;User ID=ssa;Password=JejeM0nster;MultipleActiveResultSets=False;Encrypt=True;TrustServerCertificate=False;Connection Timeout=30;"));
+            services.AddDbContext<AppDbContext>(options => options.UseSqlite("Data Source=/data/crud.db"));
 
             // register cors Policy
             services.AddCors(options => options.AddPolicy("CorsPolicy", policy =>
             {
-                policy.AllowAnyHeader().AllowAnyMethod().AllowCredentials().WithOrigins("http://localhost:4200");
+                policy.AllowAnyHeader().AllowAnyMethod().AllowCredentials().WithOrigins("http://localhost:3002");
             }));
 
             // services
@@ -56,6 +56,11 @@ namespace webapi
 
             //app.UseHttpsRedirection();
 
+            using (var scope = app.ApplicationServices.CreateScope())
+            {
+                var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+                db.Database.EnsureCreated();
+            }
             app.UseRouting();
 
             app.UseAuthorization();

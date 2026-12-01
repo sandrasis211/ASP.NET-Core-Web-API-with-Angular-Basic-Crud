@@ -1,0 +1,19 @@
+name: aspnet-crud
+
+services:
+  backend:
+    build: ./webapi
+    ports:
+      - "127.0.0.1:8082:5000"
+    volumes:
+      - database_data:/data
+
+  frontend:
+    build: ./angular
+    ports:
+      - "127.0.0.1:3002:4200"
+    depends_on:
+      - backend
+
+volumes:
+  database_data:
